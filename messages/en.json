@@ -221,7 +221,11 @@
         "addEducation": "Add Education",
         "removeEducation": "Remove education",
         "addSkillCategory": "Add Skill Category",
-        "removeSkillCategory": "Remove skill category"
+        "removeSkillCategory": "Remove skill category",
+        "addSkill": "Add skill",
+        "removeSkill": "Remove skill",
+        "addAchievement": "Add achievement",
+        "removeAchievement": "Remove achievement"
       },
       "hints": {
         "onePerLine": "One item per line",
@@ -439,7 +443,11 @@
         "addEducation": "Add Education",
         "removeEducation": "Remove education",
         "addSkillCategory": "Add Skill Category",
-        "removeSkillCategory": "Remove skill category"
+        "removeSkillCategory": "Remove skill category",
+        "addSkill": "Add skill",
+        "removeSkill": "Remove skill",
+        "addAchievement": "Add achievement",
+        "removeAchievement": "Remove achievement"
       },
       "hints": {
         "onePerLine": "One item per line",
@@ -473,7 +481,10 @@
       "deleteWarning": "This action cannot be undone.",
       "cancel": "Cancel",
       "deleting": "Deleting...",
-      "confirmDeleteMessage": "Are you sure you want to delete this application?"
+      "confirmDeleteMessage": "Are you sure you want to delete this application?",
+      "edit": "Edit",
+      "save": "Save",
+      "saving": "Saving..."
     },
     "labels": {
       "company": "Company",
@@ -485,7 +496,12 @@
       "statusUpdated": "Status updated successfully",
       "statusError": "Error updating status",
       "deleted": "Application deleted successfully",
-      "deleteError": "Error deleting application"
+      "deleteError": "Error deleting application",
+      "cvSaved": "CV saved successfully",
+      "cvSaveError": "Error saving CV",
+      "coverLetterSaved": "Cover letter saved successfully",
+      "coverLetterSaveError": "Error saving cover letter",
+      "saveBeforeDownload": "Please save your changes before downloading"
     },
     "backToApplications": "Back to Applications",
     "downloadCV": "Download CV",

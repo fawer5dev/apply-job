@@ -7,12 +7,17 @@ const optionalString = z
   .string()
   .nullish()
   .transform((value) => value ?? '');
+// Accept absolute URLs and protocol-less URLs (e.g. "linkedin.com/in/user").
+// AI-extracted CV data frequently omits the protocol, so requiring it would
+// make otherwise valid saved CVs impossible to edit.
+const urlPattern = /^(https?:\/\/)?([\w-]+\.)+[\w-]{2,}(:\d+)?(\/\S*)?$/i;
 const optionalUrl = z
   .string()
-  .url()
-  .or(z.literal(''))
   .nullish()
-  .transform((value) => value ?? '');
+  .transform((value) => value?.trim() ?? '')
+  .refine((value) => value === '' || urlPattern.test(value), {
+    message: 'Invalid url',
+  });
 const optionalStringArray = z
   .array(z.string())
   .nullish()
@@ -117,3 +122,20 @@ export const coverLetterSchema = z.object({
 });
 
 export type CoverLetterInput = z.infer<typeof coverLetterSchema>;
+
+// Application-specific CV validation (same shape as base CV but no title).
+// passthrough() preserves AI-generated metadata such as `atsOptimizations`
+// that lives alongside the editable CV fields.
+export const applicationCVSchema = baseCVSchema
+  .omit({ title: true })
+  .passthrough();
+
+export type ApplicationCVInput = z.infer<typeof applicationCVSchema>;
+
+// Application artifacts update validation
+export const applicationArtifactsSchema = z.object({
+  customCV: applicationCVSchema.optional(),
+  coverLetterContent: z.string().max(10000).optional(),
+});
+
+export type ApplicationArtifactsInput = z.infer<typeof applicationArtifactsSchema>;

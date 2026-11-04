@@ -221,7 +221,11 @@
         "addEducation": "Agregar Educación",
         "removeEducation": "Eliminar educación",
         "addSkillCategory": "Agregar Categoría de Habilidades",
-        "removeSkillCategory": "Eliminar categoría de habilidades"
+        "removeSkillCategory": "Eliminar categoría de habilidades",
+        "addSkill": "Añadir habilidad",
+        "removeSkill": "Eliminar habilidad",
+        "addAchievement": "Añadir logro",
+        "removeAchievement": "Eliminar logro"
       },
       "hints": {
         "onePerLine": "Un elemento por línea",
@@ -439,7 +443,11 @@
         "addEducation": "Agregar Educación",
         "removeEducation": "Eliminar educación",
         "addSkillCategory": "Agregar Categoría de Habilidades",
-        "removeSkillCategory": "Eliminar categoría de habilidades"
+        "removeSkillCategory": "Eliminar categoría de habilidades",
+        "addSkill": "Añadir habilidad",
+        "removeSkill": "Eliminar habilidad",
+        "addAchievement": "Añadir logro",
+        "removeAchievement": "Eliminar logro"
       },
       "hints": {
         "onePerLine": "Un elemento por línea",
@@ -473,7 +481,10 @@
       "deleteWarning": "Esta acción no se puede deshacer.",
       "cancel": "Cancelar",
       "deleting": "Eliminando...",
-      "confirmDeleteMessage": "¿Estás seguro de que deseas eliminar esta aplicación?"
+      "confirmDeleteMessage": "¿Estás seguro de que deseas eliminar esta aplicación?",
+      "edit": "Editar",
+      "save": "Guardar",
+      "saving": "Guardando..."
     },
     "labels": {
       "company": "Empresa",
@@ -485,7 +496,12 @@
       "statusUpdated": "Estado actualizado correctamente",
       "statusError": "Error al actualizar el estado",
       "deleted": "Aplicación eliminada correctamente",
-      "deleteError": "Error al eliminar la aplicación"
+      "deleteError": "Error al eliminar la aplicación",
+      "cvSaved": "CV guardado correctamente",
+      "cvSaveError": "Error al guardar el CV",
+      "coverLetterSaved": "Carta guardada correctamente",
+      "coverLetterSaveError": "Error al guardar la carta",
+      "saveBeforeDownload": "Guarda los cambios antes de descargar"
     },
     "backToApplications": "Volver a Aplicaciones",
     "downloadCV": "Descargar CV",

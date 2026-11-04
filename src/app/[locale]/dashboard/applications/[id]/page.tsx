@@ -15,7 +15,11 @@ import {
   DollarSign,
   Trash2,
   X,
+  Pencil,
 } from 'lucide-react';
+import { ApplicationCVEditor } from '@/components/applications/ApplicationCVEditor';
+import { CoverLetterEditor } from '@/components/applications/CoverLetterEditor';
+import type { CV } from '@/types';
 
 // Helper function to clean markdown formatting
 const cleanMarkdown = (text: string): string => {
@@ -51,6 +55,41 @@ const processSignatureCase = (content: string): string => {
     .join('\n');
 };
 
+// Maps the CV editor's keys to the existing EditCV.cvForm translations
+const cvEditorKeyMap: Record<string, string> = {
+  'cvForm.name': 'cvForm.fields.name',
+  'cvForm.email': 'cvForm.fields.email',
+  'cvForm.phone': 'cvForm.fields.phone',
+  'cvForm.location': 'cvForm.fields.location',
+  'cvForm.website': 'cvForm.fields.website',
+  'cvForm.addCategory': 'cvForm.actions.addSkillCategory',
+  'cvForm.categoryPlaceholder': 'cvForm.placeholders.skillCategory',
+  'cvForm.removeCategory': 'cvForm.actions.removeSkillCategory',
+  'cvForm.skillPlaceholder': 'cvForm.placeholders.skills',
+  'cvForm.addSkill': 'cvForm.actions.addSkill',
+  'cvForm.removeSkill': 'cvForm.actions.removeSkill',
+  'cvForm.addExperience': 'cvForm.actions.addExperience',
+  'cvForm.experience': 'cvForm.sections.experience',
+  'cvForm.removeExperience': 'cvForm.actions.removeExperience',
+  'cvForm.position': 'cvForm.fields.jobTitle',
+  'cvForm.company': 'cvForm.fields.company',
+  'cvForm.currentPosition': 'cvForm.fields.current',
+  'cvForm.startDate': 'cvForm.fields.startDate',
+  'cvForm.endDate': 'cvForm.fields.endDate',
+  'cvForm.description': 'cvForm.fields.description',
+  'cvForm.achievements': 'cvForm.fields.achievements',
+  'cvForm.achievementPlaceholder': 'cvForm.placeholders.achievements',
+  'cvForm.addAchievement': 'cvForm.actions.addAchievement',
+  'cvForm.removeAchievement': 'cvForm.actions.removeAchievement',
+  'cvForm.addEducation': 'cvForm.actions.addEducation',
+  'cvForm.education': 'cvForm.sections.education',
+  'cvForm.removeEducation': 'cvForm.actions.removeEducation',
+  'cvForm.degree': 'cvForm.fields.degree',
+  'cvForm.institution': 'cvForm.fields.institution',
+  'cvForm.graduationDate': 'cvForm.fields.graduationDate',
+  'cvForm.gpa': 'cvForm.fields.gpa',
+};
+
 interface ApplicationDetail {
   id: string;
   status: string;
@@ -81,6 +120,7 @@ export default function ApplicationDetailPage() {
   const params = useParams();
   const router = useRouter();
   const t = useTranslations('Applications');
+  const tCv = useTranslations('EditCV');
   const id = params.id as string;
 
   const [application, setApplication] = useState<ApplicationDetail | null>(
@@ -98,6 +138,10 @@ export default function ApplicationDetailPage() {
     message: string;
     type: 'success' | 'error';
   } | null>(null);
+  const [editingTab, setEditingTab] = useState<'cv' | 'cover-letter' | null>(
+    null
+  );
+  const [isSavingArtifacts, setIsSavingArtifacts] = useState(false);
 
   const allStatuses = [
     'DRAFT',
@@ -142,6 +186,56 @@ export default function ApplicationDetailPage() {
     }
   };
 
+  const handleSaveCV = async (customCV: CV) => {
+    setIsSavingArtifacts(true);
+    try {
+      const response = await fetch(`/api/application/${id}/artifacts`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ customCV }),
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || 'Error saving CV');
+      }
+
+      setApplication(data.application);
+      setEditingTab(null);
+      showToast(t('notifications.cvSaved'), 'success');
+    } catch (err) {
+      console.error('Error saving CV:', err);
+      showToast(t('notifications.cvSaveError'), 'error');
+    } finally {
+      setIsSavingArtifacts(false);
+    }
+  };
+
+  const handleSaveCoverLetter = async (coverLetterContent: string) => {
+    setIsSavingArtifacts(true);
+    try {
+      const response = await fetch(`/api/application/${id}/artifacts`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ coverLetterContent }),
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || 'Error saving cover letter');
+      }
+
+      setApplication(data.application);
+      setEditingTab(null);
+      showToast(t('notifications.coverLetterSaved'), 'success');
+    } catch (err) {
+      console.error('Error saving cover letter:', err);
+      showToast(t('notifications.coverLetterSaveError'), 'error');
+    } finally {
+      setIsSavingArtifacts(false);
+    }
+  };
+
   const getStatusColor = (status: string) => {
     const colors: Record<string, string> = {
       DRAFT: 'bg-gray-100 text-gray-800',
@@ -164,6 +258,10 @@ export default function ApplicationDetailPage() {
   };
 
   const handleDownloadCV = async () => {
+    if (editingTab === 'cv') {
+      alert(t('notifications.saveBeforeDownload'));
+      return;
+    }
     try {
       const response = await fetch(`/api/application/${id}/download-cv`);
       if (!response.ok) {
@@ -193,6 +291,10 @@ export default function ApplicationDetailPage() {
   };
 
   const handleDownloadCoverLetter = async () => {
+    if (editingTab === 'cover-letter') {
+      alert(t('notifications.saveBeforeDownload'));
+      return;
+    }
     try {
       const response = await fetch(
         `/api/application/${id}/download-cover-letter`
@@ -548,8 +650,30 @@ export default function ApplicationDetailPage() {
         <div className="rounded-lg border p-6">
           {activeTab === 'cv' && (
             <div>
-              <h2 className="mb-4 text-xl font-semibold">{t('detail.customCV')}</h2>
-              {application.customCV ? (
+              <div className="mb-4 flex items-center justify-between">
+                <h2 className="text-xl font-semibold">{t('detail.customCV')}</h2>
+                {editingTab !== 'cv' && (
+                  <button
+                    onClick={() => setEditingTab('cv')}
+                    className="inline-flex items-center gap-1.5 rounded-md border border-input bg-background px-3 py-1.5 text-sm font-medium hover:bg-accent hover:text-accent-foreground"
+                  >
+                    <Pencil className="h-4 w-4" />
+                    {t('actions.edit')}
+                  </button>
+                )}
+              </div>
+              {editingTab === 'cv' ? (
+                <ApplicationCVEditor
+                  initialData={application.customCV}
+                  onSubmit={handleSaveCV}
+                  onCancel={() => setEditingTab(null)}
+                  isSubmitting={isSavingArtifacts}
+                  t={(key) => {
+                    const cvPath = cvEditorKeyMap[key];
+                    return cvPath ? tCv(cvPath) : t(key);
+                  }}
+                />
+              ) : application.customCV ? (
                 <div className="space-y-6">
                   {/* Personal Info */}
                   <div>
@@ -684,8 +808,27 @@ export default function ApplicationDetailPage() {
 
           {activeTab === 'cover-letter' && (
             <div>
-              <h2 className="mb-4 text-xl font-semibold">{t('detail.coverLetter')}</h2>
-              {application.cover_letters ? (
+              <div className="mb-4 flex items-center justify-between">
+                <h2 className="text-xl font-semibold">{t('detail.coverLetter')}</h2>
+                {editingTab !== 'cover-letter' && application.cover_letters && (
+                  <button
+                    onClick={() => setEditingTab('cover-letter')}
+                    className="inline-flex items-center gap-1.5 rounded-md border border-input bg-background px-3 py-1.5 text-sm font-medium hover:bg-accent hover:text-accent-foreground"
+                  >
+                    <Pencil className="h-4 w-4" />
+                    {t('actions.edit')}
+                  </button>
+                )}
+              </div>
+              {editingTab === 'cover-letter' && application.cover_letters ? (
+                <CoverLetterEditor
+                  initialContent={application.cover_letters.content}
+                  onSubmit={handleSaveCoverLetter}
+                  onCancel={() => setEditingTab(null)}
+                  isSubmitting={isSavingArtifacts}
+                  t={t}
+                />
+              ) : application.cover_letters ? (
                 <div className="prose prose-sm max-w-none">
                   <pre className="whitespace-pre-wrap font-sans text-sm text-muted-foreground">
                     {processSignatureCase(application.cover_letters.content)}
