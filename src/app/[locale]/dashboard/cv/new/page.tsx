@@ -10,6 +10,12 @@ import type { CV } from '@/types';
 
 type Tab = 'upload' | 'manual';
 
+// Error payload returned by POST /api/cv/create on validation failures.
+interface CreateCVErrorResponse {
+  error?: string;
+  issues?: Array<{ path: string; message: string }>;
+}
+
 export default function NewCVPage() {
   const t = useTranslations('NewCV');
   const router = useRouter();
@@ -73,6 +79,29 @@ export default function NewCVPage() {
     }
   };
 
+  // Localized labels for fields the server can reject; used to turn Zod
+  // issues into actionable messages instead of a generic error.
+  const fieldLabels: Record<string, string> = {
+    'personalInfo.name': t('cvForm.fields.name'),
+    'personalInfo.email': t('cvForm.fields.email'),
+    'personalInfo.linkedin': t('cvForm.fields.linkedin'),
+    'personalInfo.github': 'GitHub',
+    'personalInfo.website': t('cvForm.fields.website'),
+  };
+
+  const buildSaveError = (data: CreateCVErrorResponse): string => {
+    const firstIssue = data.issues?.[0];
+    if (firstIssue) {
+      const message =
+        firstIssue.message === 'Invalid url'
+          ? t('errors.invalidUrl')
+          : firstIssue.message;
+      const field = fieldLabels[firstIssue.path];
+      return field ? t('errors.fieldError', { field, message }) : message;
+    }
+    return data.error || t('errors.saveFailed');
+  };
+
   const handleSave = async (cv: CV) => {
     if (!title) {
       setError(t('errors.missingFields'));
@@ -89,10 +118,10 @@ export default function NewCVPage() {
         body: JSON.stringify({ title, ...cv }),
       });
 
-      const data = await response.json();
+      const data: CreateCVErrorResponse = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || t('errors.saveFailed'));
+        throw new Error(buildSaveError(data) || t('errors.saveFailed'));
       }
 
       setSuccess(true);

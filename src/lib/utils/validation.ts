@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { sanitizeUrl } from '@/lib/utils/url';
+
 // The AI parser returns `null` for missing optional fields, so the schema must
 // accept `null` in addition to `undefined` and coerce everything to clean
 // string/array values that the form and database expect.
@@ -11,10 +13,22 @@ const optionalString = z
 // AI-extracted CV data frequently omits the protocol, so requiring it would
 // make otherwise valid saved CVs impossible to edit.
 const urlPattern = /^(https?:\/\/)?([\w-]+\.)+[\w-]{2,}(:\d+)?(\/\S*)?$/i;
+// AI extraction often leaves artifacts around profile URLs (bullets, joined
+// URLs, appended descriptions). sanitizeUrl keeps the first URL-like token,
+// so those values save cleanly; a non-empty value with no URL at all fails
+// with a field-level error instead of being silently dropped.
 const optionalUrl = z
   .string()
   .nullish()
-  .transform((value) => value?.trim() ?? '')
+  .transform((value, ctx) => {
+    const raw = (value ?? '').trim();
+    const sanitized = sanitizeUrl(raw);
+    if (raw !== '' && sanitized === '') {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Invalid url' });
+      return z.NEVER;
+    }
+    return sanitized;
+  })
   .refine((value) => value === '' || urlPattern.test(value), {
     message: 'Invalid url',
   });

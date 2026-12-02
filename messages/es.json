@@ -140,7 +140,9 @@
       "missingFields": "Por favor completa todos los campos",
       "uploadFailed": "Error al subir el CV",
       "parseFailed": "Error al analizar el CV. Inténtalo de nuevo o usa el ingreso manual.",
-      "saveFailed": "Error al guardar el CV"
+      "saveFailed": "Error al guardar el CV",
+      "invalidUrl": "ingresa un enlace válido, p. ej. linkedin.com/in/tuperfil",
+      "fieldError": "{field}: {message}"
     },
     "success": {
       "title": "¡CV Guardado Exitosamente!",

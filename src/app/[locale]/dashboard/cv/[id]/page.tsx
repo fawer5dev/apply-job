@@ -77,6 +77,11 @@ interface BaseCV {
   isDefault: boolean;
 }
 
+// Protocol-less URLs (e.g. "linkedin.com/in/user") resolve as relative links
+// in href, so force https:// before rendering an external anchor.
+const toExternalHref = (url: string) =>
+  /^https?:\/\//i.test(url) ? url : `https://${url}`;
+
 export default function ViewCVPage() {
   const params = useParams();
   const id = params.id as string;
@@ -323,7 +328,7 @@ export default function ViewCVPage() {
                   <div className="flex flex-wrap gap-4 pt-2">
                     {cv.personalInfo.linkedin && (
                       <a
-                        href={cv.personalInfo.linkedin}
+                        href={toExternalHref(cv.personalInfo.linkedin)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="font-body text-xs font-bold uppercase tracking-wider text-primary hover:underline"
@@ -333,7 +338,7 @@ export default function ViewCVPage() {
                     )}
                     {cv.personalInfo.github && (
                       <a
-                        href={cv.personalInfo.github}
+                        href={toExternalHref(cv.personalInfo.github)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="font-body text-xs font-bold uppercase tracking-wider text-primary hover:underline"
@@ -343,7 +348,7 @@ export default function ViewCVPage() {
                     )}
                     {cv.personalInfo.website && (
                       <a
-                        href={cv.personalInfo.website}
+                        href={toExternalHref(cv.personalInfo.website)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="font-body text-xs font-bold uppercase tracking-wider text-primary hover:underline"

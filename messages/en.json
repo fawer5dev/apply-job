@@ -140,7 +140,9 @@
       "missingFields": "Please complete all fields",
       "uploadFailed": "Error uploading CV",
       "parseFailed": "Error analyzing CV. Please try again or use manual entry.",
-      "saveFailed": "Error saving CV"
+      "saveFailed": "Error saving CV",
+      "invalidUrl": "enter a valid link, e.g. linkedin.com/in/your-name",
+      "fieldError": "{field}: {message}"
     },
     "success": {
       "title": "CV Saved Successfully!",

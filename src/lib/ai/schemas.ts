@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { sanitizeUrl } from '@/lib/utils/url';
+
 /**
  * Zod schemas for every AI response. Each AI operation parses its output with
  * one of these before anything is persisted or rendered to a PDF.
@@ -17,6 +19,17 @@ const optionalText = z
   .string()
   .nullish()
   .transform((value) => value?.trim() || undefined);
+
+/**
+ * Optional URL field. Extraction artifacts (bullets, appended descriptions,
+ * several URLs in one value) are reduced to the first clean URL; values with
+ * no URL at all ("Disponible a solicitud") become undefined so they never
+ * block saving or persist as broken links.
+ */
+const optionalUrlText = z
+  .string()
+  .nullish()
+  .transform((value) => sanitizeUrl(value) || undefined);
 
 /** Required text: null/undefined becomes '' (caller decides how to handle). */
 const requiredText = z
@@ -44,9 +57,9 @@ export const personalInfoSchema = z.object({
   email: requiredText,
   phone: optionalText,
   location: optionalText,
-  linkedin: optionalText,
-  github: optionalText,
-  website: optionalText,
+  linkedin: optionalUrlText,
+  github: optionalUrlText,
+  website: optionalUrlText,
 });
 
 export const experienceSchema = z.object({
@@ -78,7 +91,7 @@ export const projectSchema = z.object({
   name: requiredText,
   description: requiredText,
   technologies: textList,
-  url: optionalText,
+  url: optionalUrlText,
   startDate: optionalText,
   endDate: optionalText,
 });
@@ -87,7 +100,7 @@ export const certificationSchema = z.object({
   name: requiredText,
   issuer: requiredText,
   date: requiredText,
-  url: optionalText,
+  url: optionalUrlText,
 });
 
 /** Shared CV body: used for CV parsing and for CV adaptation. */

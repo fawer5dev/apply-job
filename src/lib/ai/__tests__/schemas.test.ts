@@ -6,6 +6,7 @@ import {
   coverLetterResultSchema,
   generatedCVSchema,
   jobAnalysisSchema,
+  parsedCVSchema,
 } from '../schemas';
 
 describe('generatedCVSchema', () => {
@@ -64,6 +65,50 @@ describe('parsedCVSchema with unreadable fields', () => {
     expect(result.personalInfo.name).toBe('');
     expect(result.experience[0].startDate).toBe('');
     expect(result.experience[0].company).toBe('');
+  });
+});
+
+describe('parsedCVSchema URL fields', () => {
+  it('cleans extraction artifacts from profile URLs', () => {
+    const result = parsedCVSchema.parse({
+      personalInfo: {
+        name: 'Jane',
+        email: 'jane@example.com',
+        linkedin: '• linkedin.com/in/jane – Perfil profesional',
+        github: 'github.com/jane, linkedin.com/in/jane',
+        website: 'Portfolio: www.jane.dev.',
+      },
+    });
+
+    expect(result.personalInfo.linkedin).toBe('linkedin.com/in/jane');
+    expect(result.personalInfo.github).toBe('github.com/jane');
+    expect(result.personalInfo.website).toBe('www.jane.dev');
+  });
+
+  it('truncates URLs glued to other tokens by a space', () => {
+    const result = parsedCVSchema.parse({
+      personalInfo: {
+        name: 'Jane',
+        email: 'jane@example.com',
+        linkedin: 'https://linkedin.com/in/Jane Doe',
+      },
+    });
+
+    expect(result.personalInfo.linkedin).toBe('https://linkedin.com/in/Jane');
+  });
+
+  it('drops non-URL text so it never blocks saving', () => {
+    const result = parsedCVSchema.parse({
+      personalInfo: {
+        name: 'Jane',
+        email: 'jane@example.com',
+        website: 'Disponible a solicitud',
+      },
+      projects: [{ name: 'App', url: null, technologies: [] }],
+    });
+
+    expect(result.personalInfo.website).toBeUndefined();
+    expect(result.projects[0].url).toBeUndefined();
   });
 });
 

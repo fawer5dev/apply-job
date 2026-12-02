@@ -83,6 +83,12 @@ export async function PUT(
         {
           error: 'Invalid CV data',
           details: validation.error.flatten(),
+          // Full issue paths: flatten() collapses personalInfo.linkedin to
+          // "personalInfo", hiding which URL field failed.
+          issues: validation.error.issues.map((issue) => ({
+            path: issue.path.join('.'),
+            message: issue.message,
+          })),
         },
         { status: 422 }
       );
